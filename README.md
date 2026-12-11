@@ -2,7 +2,7 @@
 
 A Rust workspace template for writing a library — a single publishable
 crate to start, with the strict quality setup (formatting, pedantic clippy,
-typed errors, docs, license and audit checks, per-stage CI) already wired
+typed errors, docs, license and audit checks, consolidated CI) already wired
 in, and written-down rules for growing it into a multi-crate workspace
 when it actually needs to be one.
 
@@ -76,7 +76,9 @@ That replaces the kebab-case name, the snake-case name
 `auricvex/rust-library-template` repository path, and renames
 `crates/rust-library-template` to `crates/my-cool-lib`. It refuses to run
 with no argument or if the target directory already exists. Run it before
-you add your own code, and run `just ci` after it.
+you add your own code, and run `just ci` after it. Also clear the seeded
+entries under `Unreleased` in `CHANGELOG.md` — they describe the
+template, not your project.
 
 ## Development
 
@@ -98,9 +100,19 @@ you add your own code, and run `just ci` after it.
 
 ## CI
 
-One workflow per stage in `.github/workflows/`: Check (format, clippy,
-check, licenses, plus an MSRV job on Rust 1.85), Test, Docs, Audit, and
-Release. Dependabot updates cargo and GitHub Actions dependencies weekly.
+Consolidated workflows in `.github/workflows/`, kept few and cached so
+they stay fast and cheap on Actions minutes: CI (Lint = nightly fmt,
+clippy, docs, licenses; Test; MSRV on Rust 1.85), Audit (weekly
+cargo-audit), and Release (manual dispatch, or automatically on `v*`
+tags). Dependabot updates cargo and GitHub Actions dependencies weekly.
+
+## Changelog
+
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md)
+(Keep a Changelog format). Every user-facing change adds an entry
+under `Unreleased` in the same PR; at release time that section is
+renamed to the version being released, and the Release workflow
+copies it into the GitHub Release notes.
 
 ## Publishing
 
@@ -108,7 +120,8 @@ Releases go through `.github/workflows/release.yml`: manual dispatch with
 a version, or a push of a `v*` tag. It verifies the version matches the
 workspace version, runs tests and clippy, runs `cargo package`, publishes
 each publishable member to crates.io in dependency order, and creates the
-GitHub Release. It needs a `CARGO_REGISTRY_TOKEN` secret
+GitHub Release, using that version's `CHANGELOG.md` section as the
+release notes. It needs a `CARGO_REGISTRY_TOKEN` secret
 (a crates.io API token). See `AGENTS.md` §11 for the version-bump
 procedure: workspace version, `CHANGELOG.md`, and tag, in one commit.
 

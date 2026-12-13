@@ -39,7 +39,7 @@ dependency: `thiserror`.
 ## Getting started
 
 ```bash
-git clone https://github.com/auricvex/rust-library-template.git
+git clone https://github.com/auricvex-labs/rust-library-template.git
 cd rust-library-template
 scripts/rename.sh my-cool-lib   # optional, but do it first
 
